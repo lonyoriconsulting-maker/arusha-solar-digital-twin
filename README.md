@@ -6,7 +6,7 @@
 
 An interactive 3D simulation of a 10×10 single-axis solar tracking farm in Arusha, Tanzania (`3.39° S, 36.68° E`), procedurally generated via Blender's Python API and rendered in the browser with Three.js.
 
-👉 **[Open the Live 3D Simulation](https://github.io)**
+👉 **[Open the Live 3D Simulation](https://github.io/lonyoriconsulting-maker/arusha-solar-digital-twin/)**
 
 ### Key Features
 * **Procedural Generation:** Built using Python (`bmesh`), keeping the entire animated 3D scene under **0.85 MB** for fast browser loading.
