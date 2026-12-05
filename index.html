@@ -9,7 +9,7 @@
     body { background: #0b111a; color: #e2e8f0; overflow: hidden; }
     #canvas-container { width: 100vw; height: 100vh; }
     .hud {
-      position: absolute; top: 20px; left: 20px; width: 320px;
+      position: absolute; top: 20px; left: 20px; width: 320px; z-index: 10;
       background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px;
       padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
@@ -45,8 +45,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
+        "three": "https://jsdelivr.net",
+        "three/addons/": "https://jsdelivr.net"
       }
     }
   </script>
@@ -76,12 +76,16 @@
         <button class="sec" id="cam-top">Top</button>
       </div>
     </div>
-    <div id="status">Loading solar_digital_twin.glb...</div>
+    <div id="status">Loading 3D scene...</div>
   </div>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const statusEl = document.getElementById('status');
+    window.addEventListener('error', (e) => { statusEl.textContent = 'Error: ' + e.message; });
 
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
@@ -116,21 +120,35 @@
     const scrubber = document.getElementById('scrubber');
     const btnPlay = document.getElementById('btn-play');
 
-    new GLTFLoader().load('./solar_digital_twin.glb', (gltf) => {
-      gltf.scene.traverse((child) => {
-        if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
-      });
-      scene.add(gltf.scene);
-      if (gltf.animations && gltf.animations.length > 0) {
-        mixer = new THREE.AnimationMixer(gltf.scene);
-        action = mixer.clipAction(gltf.animations[0]);
-        duration = gltf.animations[0].duration;
-        action.play();
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://jsdelivr.net');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    loader.load(
+      './solar_digital_twin.glb',
+      (gltf) => {
+        gltf.scene.traverse((child) => {
+          if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
+        });
+        scene.add(gltf.scene);
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(gltf.scene);
+          action = mixer.clipAction(gltf.animations[0]);
+          duration = gltf.animations[0].duration;
+          action.play();
+        }
+        statusEl.textContent = 'Ready • Drag to orbit, scroll to zoom';
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          statusEl.textContent = `Loading 3D model: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+        }
+      },
+      (err) => {
+        statusEl.textContent = 'Failed to load GLB: ' + (err.message || err);
       }
-      document.getElementById('status').textContent = 'Ready • Drag to orbit, scroll to zoom';
-    }, undefined, (err) => {
-      document.getElementById('status').textContent = 'Error loading GLB: ' + err.message;
-    });
+    );
 
     function updateTelemetry(norm) {
       const hour = 6.0 + norm * 12.0;
