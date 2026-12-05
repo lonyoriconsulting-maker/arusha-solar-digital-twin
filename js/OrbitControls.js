@@ -1,4 +1,4 @@
-import {
+﻿import {
 	Controls,
 	MOUSE,
 	Quaternion,
@@ -9,7 +9,7 @@ import {
 	Plane,
 	Ray,
 	MathUtils
-} from 'three';
+} from './three.module.js';
 
 // OrbitControls performs orbiting, dollying (zooming), and panning.
 // Unlike TrackballControls, it maintains the "up" direction object.up (+Y by default).
@@ -1521,3 +1521,4 @@ function interceptControlUp( event ) {
 }
 
 export { OrbitControls };
+
