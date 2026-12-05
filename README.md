@@ -4,7 +4,7 @@
 [![Blender](https://shields.io)](https://blender.org)
 [![Three.js](https://shields.io)](https://threejs.org)
 
-An interactive 3D simulation of a 10×10 single-axis solar tracking farm in Arusha, Tanzania (`3.39° S, 36.68° E`), procedurally generated via Blender's Python API and rendered in the browser with Three.js. 
+An interactive 3D simulation of a 10×10 single-axis solar tracking farm in Arusha, Tanzania (`3.39° S, 36.68° E`), procedurally generated via Blender's Python API and rendered in the browser with Three.js.
 
 👉 **[Open the Live 3D Simulation](https://github.io)**
 
