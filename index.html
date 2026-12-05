@@ -5,221 +5,137 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arusha 45 kW Solar Digital Twin</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: #0b111a; color: #e2e8f0; overflow: hidden; }
-    #canvas-container { width: 100vw; height: 100vh; }
+    #c { width: 100vw; height: 100vh; }
     .hud {
-      position: absolute; top: 20px; left: 20px; width: 320px; z-index: 10;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px;
-      padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      position: absolute; top: 20px; left: 20px; width: 310px; z-index: 10;
+      background: rgba(15,23,42,0.86); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 16px;
     }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: #38bdf8; background: rgba(56, 189, 248, 0.15);
-      padding: 4px 8px; border-radius: 6px; margin-bottom: 8px;
-    }
-    h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; color: #f8fafc; }
-    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .card {
-      background: rgba(30, 41, 59, 0.7); border-radius: 10px; padding: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
-    .val { font-size: 18px; font-weight: 700; color: #f8fafc; }
-    .val.green { color: #34d399; }
-    .val.amber { color: #fbbf24; }
-    .controls { display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    button {
-      background: #0284c7; color: white; border: none; border-radius: 8px;
-      padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    button:hover { background: #0369a1; }
-    button.sec { background: rgba(51, 65, 85, 0.9); }
-    button.sec:hover { background: rgba(71, 85, 105, 1); }
-    input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+    .badge { font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .card { background: rgba(30,41,59,0.75); border-radius: 8px; padding: 8px; }
+    .lbl { font-size: 11px; color: #94a3b8; }
+    .val { font-size: 17px; font-weight: 700; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
+    button { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer; }
+    button.sec { background: #334155; }
+    input[type="range"] { width: 100%; accent-color: #38bdf8; margin-top: 6px; }
     #status { font-size: 12px; color: #38bdf8; margin-top: 10px; }
   </style>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://jsdelivr.net",
-        "three/addons/": "https://jsdelivr.net"
-      }
-    }
-  </script>
 </head>
 <body>
-  <div id="canvas-container"></div>
+  <div id="c"></div>
   <div class="hud">
     <div class="badge">Digital Twin • Live Telemetry</div>
     <h1>Arusha 10×10 Solar Array</h1>
     <div class="sub">3.39° S, 36.68° E • Dec 5 • 45.0 kW Peak</div>
     <div class="grid">
-      <div class="card"><div class="label">Local Solar Time</div><div class="val" id="t-time">12:00</div></div>
-      <div class="card"><div class="label">Est. Farm Output</div><div class="val green" id="t-kw">42.9 kW</div></div>
-      <div class="card"><div class="label">Tracker Tilt</div><div class="val amber" id="t-tilt">+19.2°</div></div>
-      <div class="card"><div class="label">Sun Elevation</div><div class="val" id="t-elev">70.8°</div></div>
+      <div class="card"><div class="lbl">Local Solar Time</div><div class="val" id="t-time">12:00</div></div>
+      <div class="card"><div class="lbl">Est. Farm Output</div><div class="val" style="color:#34d399" id="t-kw">42.9 kW</div></div>
+      <div class="card"><div class="lbl">Tracker Tilt</div><div class="val" style="color:#fbbf24" id="t-tilt">+19.2°</div></div>
+      <div class="card"><div class="lbl">Sun Elevation</div><div class="val" id="t-elev">70.8°</div></div>
     </div>
-    <div class="controls">
-      <div class="row">
-        <span class="label">Solar Timeline (06:00 – 18:00)</span>
-        <span class="label" id="t-mode">Tracking</span>
-      </div>
-      <input type="range" id="scrubber" min="0" max="1" step="0.002" value="0.5" />
-      <div class="row">
-        <button id="btn-play">Pause</button>
-        <button class="sec" id="cam-over">Overview</button>
-        <button class="sec" id="cam-close">Tracker</button>
-        <button class="sec" id="cam-top">Top</button>
-      </div>
+    <div class="row"><span class="lbl">Solar Timeline (06:00–18:00)</span><span class="lbl" id="t-mode">Tracking</span></div>
+    <input type="range" id="scrubber" min="0" max="1" step="0.002" value="0.5" />
+    <div class="row">
+      <button id="btn-play">Pause</button>
+      <button class="sec" id="cam-over">Overview</button>
+      <button class="sec" id="cam-close">Tracker</button>
+      <button class="sec" id="cam-top">Top</button>
     </div>
     <div id="status">Loading 3D scene...</div>
   </div>
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 
     const statusEl = document.getElementById('status');
-    window.addEventListener('error', (e) => { statusEl.textContent = 'Error: ' + e.message; });
-
-    const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x6b99e0);
     scene.fog = new THREE.FogExp2(0x6b99e0, 0.0045);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 500);
+    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 500);
     camera.position.set(22, 17, 44);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    container.appendChild(renderer.domElement);
+    document.getElementById('c').appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 1, 0);
 
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x5c4d3c, 0.9));
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 3.2);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
-    const d = 35;
-    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
-    scene.add(sunLight);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 3.2);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
+    sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
+    scene.add(sun);
 
     let mixer = null, action = null, duration = 5.0, playing = true;
     const scrubber = document.getElementById('scrubber');
     const btnPlay = document.getElementById('btn-play');
 
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://jsdelivr.net');
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(dracoLoader);
-
-    loader.load(
-      './solar_digital_twin.glb',
-      (gltf) => {
-        gltf.scene.traverse((child) => {
-          if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
-        });
-        scene.add(gltf.scene);
-        if (gltf.animations && gltf.animations.length > 0) {
-          mixer = new THREE.AnimationMixer(gltf.scene);
-          action = mixer.clipAction(gltf.animations[0]);
-          duration = gltf.animations[0].duration;
-          action.play();
-        }
-        statusEl.textContent = 'Ready • Drag to orbit, scroll to zoom';
-      },
-      (xhr) => {
-        if (xhr.total > 0) {
-          statusEl.textContent = `Loading 3D model: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
-        }
-      },
-      (err) => {
-        statusEl.textContent = 'Failed to load GLB: ' + (err.message || err);
+    new GLTFLoader().load('./solar_digital_twin.glb', (gltf) => {
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(gltf.scene);
+      if (gltf.animations.length) {
+        mixer = new THREE.AnimationMixer(gltf.scene);
+        action = mixer.clipAction(gltf.animations[0]);
+        duration = gltf.animations[0].duration;
+        action.play();
       }
-    );
+      statusEl.textContent = 'Ready • Drag to orbit, scroll to zoom';
+    }, (xhr) => {
+      statusEl.textContent = 'Downloading 3D model: ' + Math.round(xhr.loaded / 1024) + ' KB...';
+    }, (err) => {
+      statusEl.textContent = 'Error: ' + err.message;
+    });
 
     function updateTelemetry(norm) {
       const hour = 6.0 + norm * 12.0;
-      const hh = Math.floor(hour);
-      const mm = Math.floor((hour - hh) * 60);
-      document.getElementById('t-time').textContent =
-        `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-
-      const lat = THREE.MathUtils.degToRad(-3.3869);
-      const decl = THREE.MathUtils.degToRad(-22.4);
+      const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60);
+      document.getElementById('t-time').textContent = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
+      const lat = THREE.MathUtils.degToRad(-3.3869), decl = THREE.MathUtils.degToRad(-22.4);
       const ha = THREE.MathUtils.degToRad(15.0 * (hour - 12.0));
-      const sinEl = Math.sin(lat)*Math.sin(decl) + Math.cos(lat)*Math.cos(decl)*Math.cos(ha);
-      const elRad = Math.asin(Math.max(0.01, sinEl));
+      const elRad = Math.asin(Math.max(0.01, Math.sin(lat)*Math.sin(decl) + Math.cos(lat)*Math.cos(decl)*Math.cos(ha)));
       const elDeg = THREE.MathUtils.radToDeg(elRad);
-
-      const cosAz = (Math.sin(decl) - Math.sin(elRad)*Math.sin(lat)) / (Math.cos(elRad)*Math.cos(lat));
-      let azRad = Math.acos(Math.max(-1, Math.min(1, cosAz)));
+      let azRad = Math.acos(Math.max(-1, Math.min(1, (Math.sin(decl) - Math.sin(elRad)*Math.sin(lat)) / (Math.cos(elRad)*Math.cos(lat)))));
       if (hour > 12.0) azRad = 2 * Math.PI - azRad;
-
-      sunLight.position.set(
-        60 * Math.sin(azRad) * Math.cos(elRad),
-        60 * Math.sin(elRad),
-        -60 * Math.cos(azRad) * Math.cos(elRad)
-      );
-
+      sun.position.set(60 * Math.sin(azRad) * Math.cos(elRad), 60 * Math.sin(elRad), -60 * Math.cos(azRad) * Math.cos(elRad));
       const sy = Math.cos(elRad) * Math.cos(azRad);
-      let tiltDeg = Math.max(-35, Math.min(35, THREE.MathUtils.radToDeg(Math.atan2(-sy, Math.sin(elRad)))));
+      let tilt = Math.max(-35, Math.min(35, THREE.MathUtils.radToDeg(Math.atan2(-sy, Math.sin(elRad)))));
       let mode = 'Active Tracking';
-      if (elDeg < 19.8) {
-        tiltDeg *= Math.max(0, elDeg / 19.8);
-        mode = 'Backtracking';
-      }
-      const kw = 45.0 * Math.pow(Math.max(0, Math.sin(elRad)), 0.85);
-
-      document.getElementById('t-elev').textContent = `${elDeg.toFixed(1)}°`;
-      document.getElementById('t-tilt').textContent = `${tiltDeg >= 0 ? '+' : ''}${tiltDeg.toFixed(1)}°`;
-      document.getElementById('t-kw').textContent = `${kw.toFixed(1)} kW`;
+      if (elDeg < 19.8) { tilt *= Math.max(0, elDeg / 19.8); mode = 'Backtracking'; }
+      document.getElementById('t-elev').textContent = elDeg.toFixed(1) + '°';
+      document.getElementById('t-tilt').textContent = (tilt >= 0 ? '+' : '') + tilt.toFixed(1) + '°';
+      document.getElementById('t-kw').textContent = (45.0 * Math.pow(Math.max(0, Math.sin(elRad)), 0.85)).toFixed(1) + ' kW';
       document.getElementById('t-mode').textContent = mode;
     }
 
     btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? 'Pause' : 'Play'; };
-    scrubber.oninput = () => {
-      playing = false; btnPlay.textContent = 'Play';
-      const norm = parseFloat(scrubber.value);
-      if (action) { action.time = norm * duration; mixer.update(0); }
-      updateTelemetry(norm);
-    };
+    scrubber.oninput = () => { playing = false; btnPlay.textContent = 'Play'; const n = +scrubber.value; if (action) { action.time = n * duration; mixer.update(0); } updateTelemetry(n); };
     document.getElementById('cam-over').onclick = () => { camera.position.set(22, 17, 44); controls.target.set(0, 1, 0); };
     document.getElementById('cam-close').onclick = () => { camera.position.set(4.5, 2.4, 18); controls.target.set(0, 1.3, 10); };
     document.getElementById('cam-top').onclick = () => { camera.position.set(0, 48, 0.1); controls.target.set(0, 0, 0); };
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
     const clock = new THREE.Clock();
-    function animate() {
+    (function animate() {
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
-      if (mixer && playing) {
-        mixer.update(dt * 0.4);
-        const norm = (action.time % duration) / duration;
-        scrubber.value = norm.toFixed(3);
-        updateTelemetry(norm);
-      }
+      if (mixer && playing) { mixer.update(dt * 0.4); const n = (action.time % duration) / duration; scrubber.value = n.toFixed(3); updateTelemetry(n); }
       controls.update();
       renderer.render(scene, camera);
-    }
-    animate();
+    })();
   </script>
 </body>
 </html>
