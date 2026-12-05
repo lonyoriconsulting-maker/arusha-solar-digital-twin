@@ -26,6 +26,9 @@
     input[type="range"] { width: 100%; accent-color: #38bdf8; margin-top: 6px; }
     #status { font-size: 12px; color: #38bdf8; margin-top: 10px; }
   </style>
+  <script type="importmap">
+    { "imports": { "three": "./js/three.module.js" } }
+  </script>
 </head>
 <body>
   <div id="c"></div>
@@ -50,9 +53,9 @@
     <div id="status">Loading 3D scene...</div>
   </div>
   <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
-    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from './js/OrbitControls.js';
+    import { GLTFLoader } from './js/GLTFLoader.js';
 
     const statusEl = document.getElementById('status');
     const scene = new THREE.Scene();
@@ -95,7 +98,7 @@
       }
       statusEl.textContent = 'Ready • Drag to orbit, scroll to zoom';
     }, (xhr) => {
-      statusEl.textContent = 'Downloading 3D model: ' + Math.round(xhr.loaded / 1024) + ' KB...';
+      statusEl.textContent = 'Loading model: ' + Math.round(xhr.loaded / 1024) + ' KB...';
     }, (err) => {
       statusEl.textContent = 'Error: ' + err.message;
     });
