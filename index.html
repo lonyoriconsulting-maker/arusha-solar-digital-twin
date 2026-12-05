@@ -3,52 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arusha 45 kW Solar Digital Twin</title>
+  <title>Arusha 45 kW AI Digital Twin • LERO Systems</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body { background: #0b111a; color: #e2e8f0; overflow: hidden; }
     #c { width: 100vw; height: 100vh; }
     .hud {
-      position: absolute; top: 20px; left: 20px; width: 310px; z-index: 10;
-      background: rgba(15,23,42,0.86); backdrop-filter: blur(10px);
-      border: 1px solid rgba(56,189,248,0.25); border-radius: 14px; padding: 16px;
+      position: absolute; top: 16px; left: 16px; width: 330px; z-index: 10;
+      background: rgba(15,23,42,0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56,189,248,0.28); border-radius: 14px; padding: 15px;
     }
-    .badge { font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px; }
-    h1 { font-size: 18px; margin-bottom: 4px; }
-    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .card { background: rgba(30,41,59,0.75); border-radius: 8px; padding: 8px; }
-    .lbl { font-size: 11px; color: #94a3b8; }
-    .val { font-size: 17px; font-weight: 700; }
+    .badge { font-size: 10px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 4px; }
+    h1 { font-size: 17px; margin-bottom: 2px; }
+    .sub { font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .card { background: rgba(30,41,59,0.78); border-radius: 8px; padding: 8px; }
+    .lbl { font-size: 10px; color: #94a3b8; }
+    .val { font-size: 16px; font-weight: 700; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
-    button { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 7px 10px; font-size: 12px; cursor: pointer; }
+    button { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 6px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
     button.sec { background: #334155; }
+    button.warn { background: #b91c1c; }
     input[type="range"] { width: 100%; accent-color: #38bdf8; margin-top: 6px; }
-    #status { font-size: 12px; color: #38bdf8; margin-top: 10px; }
+    .ai-box { margin-top: 10px; background: rgba(14,116,144,0.2); border: 1px solid rgba(56,189,248,0.35); border-radius: 10px; padding: 10px; }
+    .ai-title { font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    #ai-msg { font-size: 11.5px; line-height: 1.4; margin-bottom: 8px; }
+    .cmd-row { display: flex; gap: 6px; }
+    #ai-input { flex: 1; background: #0f172a; border: 1px solid #475569; border-radius: 6px; padding: 5px 8px; color: #fff; font-size: 11px; }
+    #status { font-size: 11px; color: #94a3b8; margin-top: 8px; }
   </style>
-  <script type="importmap">
-    { "imports": { "three": "./js/three.module.js" } }
-  </script>
+  <script type="importmap">{ "imports": { "three": "./js/three.module.js" } }</script>
 </head>
 <body>
   <div id="c"></div>
   <div class="hud">
-    <div class="badge">Digital Twin • Live Telemetry</div>
+    <div class="badge">LERO Systems • AI Operational Twin</div>
     <h1>Arusha 10×10 Solar Array</h1>
-    <div class="sub">3.39° S, 36.68° E • Dec 5 • 45.0 kW Peak</div>
+    <div class="sub" id="weather-bar">3.39° S, 36.68° E • Syncing Arusha weather...</div>
     <div class="grid">
       <div class="card"><div class="lbl">Local Solar Time</div><div class="val" id="t-time">12:00</div></div>
-      <div class="card"><div class="lbl">Est. Farm Output</div><div class="val" style="color:#34d399" id="t-kw">42.9 kW</div></div>
+      <div class="card"><div class="lbl">Live Output</div><div class="val" style="color:#34d399" id="t-kw">42.9 kW</div></div>
       <div class="card"><div class="lbl">Tracker Tilt</div><div class="val" style="color:#fbbf24" id="t-tilt">+19.2°</div></div>
-      <div class="card"><div class="lbl">Sun Elevation</div><div class="val" id="t-elev">70.8°</div></div>
+      <div class="card"><div class="lbl">System Health</div><div class="val" style="color:#38bdf8" id="t-health">99.6%</div></div>
     </div>
-    <div class="row"><span class="lbl">Solar Timeline (06:00–18:00)</span><span class="lbl" id="t-mode">Tracking</span></div>
+    <div class="row"><span class="lbl">Solar Timeline (06:00–18:00)</span><span class="lbl" id="t-mode">Active Tracking</span></div>
     <input type="range" id="scrubber" min="0" max="1" step="0.002" value="0.5" />
     <div class="row">
       <button id="btn-play">Pause</button>
       <button class="sec" id="cam-over">Overview</button>
       <button class="sec" id="cam-close">Tracker</button>
       <button class="sec" id="cam-top">Top</button>
+    </div>
+    <div class="row">
+      <button class="sec" id="btn-live-wx">Sync Live Arusha</button>
+      <button class="warn" id="btn-fault">Inject Fault</button>
+    </div>
+    <div class="ai-box">
+      <div class="ai-title"><span>AI Operations Advisor</span><span id="ai-tag">NOMINAL</span></div>
+      <div id="ai-msg">All 100 trackers synchronized with Arusha solar azimuth.</div>
+      <div class="cmd-row">
+        <input id="ai-input" placeholder="Ask AI: 'diagnose', 'shading', 'forecast'..." />
+        <button id="ai-send">Ask</button>
+      </div>
     </div>
     <div id="status">Loading 3D scene...</div>
   </div>
@@ -58,13 +74,14 @@
     import { GLTFLoader } from './js/GLTFLoader.js';
 
     const statusEl = document.getElementById('status');
+    const aiMsgEl = document.getElementById('ai-msg');
+    const aiTagEl = document.getElementById('ai-tag');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x6b99e0);
     scene.fog = new THREE.FogExp2(0x6b99e0, 0.0045);
 
     const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 500);
     camera.position.set(22, 17, 44);
-
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -83,9 +100,37 @@
     sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
     scene.add(sun);
 
+    const faultBeacon = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.1, 2.6, 20),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.45 })
+    );
+    faultBeacon.visible = false;
+    scene.add(faultBeacon);
+
     let mixer = null, action = null, duration = 5.0, playing = true;
+    let liveCloud = 15, liveTemp = 24.5, liveIrr = 820, faultActive = false, faultUnit = "R04_C07";
+    let currentNorm = 0.5, currentKw = 42.9, currentElev = 70.8, currentMode = "Active Tracking";
     const scrubber = document.getElementById('scrubber');
     const btnPlay = document.getElementById('btn-play');
+
+    async function fetchArushaWeather() {
+      try {
+        const res = await fetch('https://https://open-meteo.com/v1/forecast?latitude=-3.3869&longitude=36.6830&current=temperature_2m,cloud_cover,shortwave_radiation&timezone=Africa%2FDar_es_Salaam');
+        const data = await res.json();
+        if (data && data.current) {
+          liveTemp = data.current.temperature_2m;
+          liveCloud = data.current.cloud_cover;
+          liveIrr = data.current.shortwave_radiation;
+          document.getElementById('weather-bar').textContent = 'Arusha Live: ' + liveTemp + '°C • Cloud ' + liveCloud + '% • ' + liveIrr + ' W/m²';
+          const cf = 1.0 - (liveCloud / 100) * 0.55;
+          sun.intensity = 3.2 * cf;
+          scene.background.setHSL(0.60, 0.58 * cf, 0.62 * (0.7 + 0.3 * cf));
+        }
+      } catch (e) {
+        document.getElementById('weather-bar').textContent = '3.39° S, 36.68° E • Simulation Mode';
+      }
+    }
+    fetchArushaWeather();
 
     new GLTFLoader().load('./solar_digital_twin.glb', (gltf) => {
       gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -96,14 +141,11 @@
         duration = gltf.animations[0].duration;
         action.play();
       }
-      statusEl.textContent = 'Ready • Drag to orbit, scroll to zoom';
-    }, (xhr) => {
-      statusEl.textContent = 'Loading model: ' + Math.round(xhr.loaded / 1024) + ' KB...';
-    }, (err) => {
-      statusEl.textContent = 'Error: ' + err.message;
+      statusEl.textContent = 'Ready • AI Operational Twin Online';
     });
 
     function updateTelemetry(norm) {
+      currentNorm = norm;
       const hour = 6.0 + norm * 12.0;
       const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60);
       document.getElementById('t-time').textContent = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
@@ -111,6 +153,7 @@
       const ha = THREE.MathUtils.degToRad(15.0 * (hour - 12.0));
       const elRad = Math.asin(Math.max(0.01, Math.sin(lat)*Math.sin(decl) + Math.cos(lat)*Math.cos(decl)*Math.cos(ha)));
       const elDeg = THREE.MathUtils.radToDeg(elRad);
+      currentElev = elDeg;
       let azRad = Math.acos(Math.max(-1, Math.min(1, (Math.sin(decl) - Math.sin(elRad)*Math.sin(lat)) / (Math.cos(elRad)*Math.cos(lat)))));
       if (hour > 12.0) azRad = 2 * Math.PI - azRad;
       sun.position.set(60 * Math.sin(azRad) * Math.cos(elRad), 60 * Math.sin(elRad), -60 * Math.cos(azRad) * Math.cos(elRad));
@@ -118,14 +161,59 @@
       let tilt = Math.max(-35, Math.min(35, THREE.MathUtils.radToDeg(Math.atan2(-sy, Math.sin(elRad)))));
       let mode = 'Active Tracking';
       if (elDeg < 19.8) { tilt *= Math.max(0, elDeg / 19.8); mode = 'Backtracking'; }
-      document.getElementById('t-elev').textContent = elDeg.toFixed(1) + '°';
+      currentMode = mode;
+      const kw = 45.0 * Math.pow(Math.max(0, Math.sin(elRad)), 0.85) * (1 - (liveCloud/100)*0.45) * (1 - Math.max(0, liveTemp-25)*0.004) * (faultActive ? 0.94 : 1.0);
+      currentKw = kw;
       document.getElementById('t-tilt').textContent = (tilt >= 0 ? '+' : '') + tilt.toFixed(1) + '°';
-      document.getElementById('t-kw').textContent = (45.0 * Math.pow(Math.max(0, Math.sin(elRad)), 0.85)).toFixed(1) + ' kW';
+      document.getElementById('t-kw').textContent = kw.toFixed(1) + ' kW';
       document.getElementById('t-mode').textContent = mode;
+      document.getElementById('t-health').textContent = faultActive ? '94.0%' : '99.6%';
+      document.getElementById('t-health').style.color = faultActive ? '#f87171' : '#38bdf8';
     }
 
+    function runAiAdvisor(query = '') {
+      const q = query.toLowerCase();
+      if (faultActive) {
+        aiTagEl.textContent = 'ALERT • FAULT'; aiTagEl.style.color = '#f87171';
+        aiMsgEl.textContent = 'Anomaly at Tracker ' + faultUnit + ': torque stall (-6.0% yield, losing ~' + (currentKw * 0.064).toFixed(2) + ' kW). Dispatch technician.';
+        return;
+      }
+      aiTagEl.textContent = 'OPTIMAL'; aiTagEl.style.color = '#34d399';
+      if (q.includes('shad')) {
+        aiMsgEl.textContent = 'Shading Guard: Sun elev ' + currentElev.toFixed(1) + '° (threshold 19.8°). Mode: ' + currentMode + ' — zero row shading.';
+      } else if (q.includes('forecast') || q.includes('yield')) {
+        const estKwh = currentKw * Math.max(0, (1 - currentNorm) * 12) * 0.72;
+        aiMsgEl.textContent = 'AI Forecast: At ' + liveCloud + '% Arusha cloud cover & ' + liveTemp + '°C, remaining harvest today is ~' + estKwh.toFixed(1) + ' kWh.';
+      } else {
+        aiMsgEl.textContent = 'Healthy: ' + currentKw.toFixed(1) + ' kW under ' + liveCloud + '% cloud cover (' + liveTemp + '°C). ' + currentMode + ' active.';
+      }
+    }
+
+    document.getElementById('btn-live-wx').onclick = () => {
+      playing = false; btnPlay.textContent = 'Play';
+      const now = new Date();
+      const eatHour = (now.getUTCHours() + 3) + now.getUTCMinutes() / 60;
+      const norm = (Math.max(6, Math.min(18, eatHour)) - 6) / 12;
+      scrubber.value = norm.toFixed(3);
+      if (action) { action.time = norm * duration; mixer.update(0); }
+      updateTelemetry(norm);
+      fetchArushaWeather().then(() => runAiAdvisor('forecast'));
+    };
+
+    document.getElementById('btn-fault').onclick = () => {
+      faultActive = !faultActive;
+      document.getElementById('btn-fault').textContent = faultActive ? 'Clear Fault' : 'Inject Fault';
+      const r = Math.floor(Math.random() * 10), c = Math.floor(Math.random() * 10);
+      faultUnit = 'R' + String(r+1).padStart(2,'0') + '_C' + String(c+1).padStart(2,'0');
+      faultBeacon.position.set((c - 4.5) * 2.6, 1.3, (r - 4.5) * 2.9);
+      faultBeacon.visible = faultActive;
+      updateTelemetry(currentNorm); runAiAdvisor();
+    };
+
+    document.getElementById('ai-send').onclick = () => { const i = document.getElementById('ai-input'); runAiAdvisor(i.value); i.value = ''; };
+    document.getElementById('ai-input').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('ai-send').click(); };
     btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? 'Pause' : 'Play'; };
-    scrubber.oninput = () => { playing = false; btnPlay.textContent = 'Play'; const n = +scrubber.value; if (action) { action.time = n * duration; mixer.update(0); } updateTelemetry(n); };
+    scrubber.oninput = () => { playing = false; btnPlay.textContent = 'Play'; const n = +scrubber.value; if (action) { action.time = n * duration; mixer.update(0); } updateTelemetry(n); runAiAdvisor(); };
     document.getElementById('cam-over').onclick = () => { camera.position.set(22, 17, 44); controls.target.set(0, 1, 0); };
     document.getElementById('cam-close').onclick = () => { camera.position.set(4.5, 2.4, 18); controls.target.set(0, 1.3, 10); };
     document.getElementById('cam-top').onclick = () => { camera.position.set(0, 48, 0.1); controls.target.set(0, 0, 0); };
@@ -136,8 +224,8 @@
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
       if (mixer && playing) { mixer.update(dt * 0.4); const n = (action.time % duration) / duration; scrubber.value = n.toFixed(3); updateTelemetry(n); }
-      controls.update();
-      renderer.render(scene, camera);
+      if (faultBeacon.visible) { faultBeacon.material.opacity = 0.3 + 0.25 * Math.sin(performance.now() * 0.008); }
+      controls.update(); renderer.render(scene, camera);
     })();
   </script>
 </body>
